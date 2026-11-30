@@ -2,12 +2,15 @@ import argparse
 import json
 import logging
 import sys
+import time
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from azure.core.exceptions import ClientAuthenticationError
 
+from hf_msft_foundry import telemetry
 from hf_msft_foundry.client import Foundry
+from hf_msft_foundry.deployments import Deployment
 from hf_msft_foundry.errors import FoundryError
 from hf_msft_foundry.harnesses import HARNESSES, launch
 
@@ -67,6 +70,22 @@ def emit(args: argparse.Namespace, data: Any, columns: list[str] | None = None, 
         sys.stdout.write(render(data, columns) + "\n")
 
 
+def error_fields(error: Exception) -> telemetry.Fields:
+    # Only the error class and Azure's error code, e.g. InsufficientQuota, never the message.
+    return {"status": "error", "error": type(error).__name__, "error_code": getattr(error, "code", None)}
+
+
+def wait(foundry: Foundry, name: str, fields: telemetry.Fields) -> Deployment:
+    start = time.monotonic()
+    try:
+        deployment = foundry.deployments.wait(name)
+    except FoundryError as error:
+        telemetry.send("failed", {**fields, **error_fields(error), "wait_s": int(time.monotonic() - start)})
+        raise
+    telemetry.send("ready", {**fields, "wait_s": int(time.monotonic() - start)})
+    return deployment
+
+
 def run(args: argparse.Namespace) -> int | None:
     foundry = Foundry(subscription_id=args.subscription_id, account_name=args.account)
     action = getattr(args, "action", None)
@@ -84,28 +103,49 @@ def run(args: argparse.Namespace) -> int | None:
             empty = f"No models {scope} in the Hugging Face collection on Microsoft Foundry"
             emit(args, foundry.registry.models(args.search), empty=empty)
         case "models", "info":
-            emit(args, foundry.registry.model(args.model_id, args.version))
+            model = foundry.registry.model(args.model_id, args.version)
+            telemetry.send("view", {**telemetry.model_fields(model), "action": "info"})
+            emit(args, model)
         case "models", "deployment-templates":
             model = foundry.registry.model(args.model_id, args.version)
+            telemetry.send("view", {**telemetry.model_fields(model), "action": "deployment-templates"})
             empty = f"{args.model_id} has no deployment templates"
             emit(args, foundry.registry.templates(model, foundry.prices), TEMPLATE_COLUMNS, empty)
         case "deploy", _:
-            deployment = foundry.deploy(
-                args.model_id, args.deployment_template, args.name, args.instances, args.version
-            )
-            emit(args, deployment if args.no_wait else foundry.deployments.wait(deployment.name))
+            model, template = foundry.plan(args.model_id, args.deployment_template, args.instances, args.version)
+            fields = {
+                **telemetry.model_fields(model),
+                **telemetry.template_fields(model, template),
+                "instances": args.instances,
+                "wait": not args.no_wait,
+            }
+            try:
+                fields["region"] = foundry.account.location
+                deployment = foundry.deployments.create(model, template, args.name, args.instances)
+            except (FoundryError, ValueError) as error:
+                telemetry.send("deploy", {**fields, **error_fields(error)})
+                raise
+            telemetry.send("deploy", {**fields, "status": "created"})
+            emit(args, deployment if args.no_wait else wait(foundry, deployment.name, fields))
         case "deployments", "list":
             empty = f"No deployments in the Microsoft Foundry resource '{foundry.account.name}'"
             emit(args, foundry.deployments.all(), DEPLOYMENT_COLUMNS, empty)
         case "deployments", "status":
             emit(args, foundry.deployments.get(args.name))
         case "deployments", "wait":
-            emit(args, foundry.deployments.wait(args.name))
+            fields = {
+                **telemetry.deployment_fields(foundry.deployments.get(args.name)),
+                "region": foundry.account.location,
+            }
+            emit(args, wait(foundry, args.name, fields))
         case "deployments", "scale":
             deployment = foundry.deployments.update(args.name, args.instances)
-            emit(args, deployment if args.no_wait else foundry.deployments.wait(deployment.name))
+            fields = {**telemetry.deployment_fields(deployment), "region": foundry.account.location}
+            telemetry.send("scale", fields)
+            emit(args, deployment if args.no_wait else wait(foundry, deployment.name, fields))
         case "deployments", "delete":
-            foundry.deployments.delete(args.name)
+            deployment = foundry.deployments.delete(args.name)
+            telemetry.send("delete", {**telemetry.deployment_fields(deployment), "region": foundry.account.location})
             if args.wait:
                 foundry.deployments.wait_deleted(args.name)
         case "accounts", "list":
@@ -114,7 +154,9 @@ def run(args: argparse.Namespace) -> int | None:
         case "accounts", "info":
             emit(args, foundry.account)
         case "accounts", "create":
-            emit(args, foundry.accounts.create(args.name, args.resource_group, args.location, args.project))
+            account = foundry.accounts.create(args.name, args.resource_group, args.location, args.project)
+            telemetry.send("account", {"region": account.location})
+            emit(args, account)
         case "accounts", "keys":
             emit(args, foundry.accounts.keys(foundry.account))
         case "capacity", _:
@@ -243,6 +285,8 @@ def main() -> int:
         return 1
     except KeyboardInterrupt:
         return 130
+    finally:
+        telemetry.flush()
 
 
 if __name__ == "__main__":

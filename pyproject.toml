@@ -11,6 +11,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "azure-identity>=1.25.1",
+    "huggingface-hub>=0.26.0",
     "requests>=2.32.0",
 ]
 

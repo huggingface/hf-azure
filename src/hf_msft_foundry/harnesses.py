@@ -5,6 +5,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from hf_msft_foundry import telemetry
 from hf_msft_foundry.client import Foundry
 from hf_msft_foundry.deployments import Deployment
 from hf_msft_foundry.errors import FoundryError
@@ -124,6 +125,11 @@ def launch(foundry: Foundry, harness: str, name: str | None, arguments: list[str
         env["OPENCODE_CONFIG_CONTENT"] = json.dumps(opencode_config)
         command = [executable, "--standalone", *arguments]
 
+    telemetry.send(
+        "launch", {**telemetry.deployment_fields(deployment), "harness": harness, "region": account.location}
+    )
+    # Send before the harness takes over the terminal, it may run for hours.
+    telemetry.flush()
     try:
         status = subprocess.run(command, env=env, check=False).returncode
     except OSError as error:

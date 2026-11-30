@@ -149,4 +149,12 @@ npx skills add huggingface/hf-msft-foundry --skill hf-msft-foundry
 
 For machine-readable results and errors, pass `-o json` to `hf msft-foundry`.
 
+## Telemetry
+
+The CLI sends anonymous usage events (`view`, `deploy`, `ready`, `failed`, `scale`, `delete`, `launch`, and `account`) to `https://huggingface.co/api/telemetry/hf-msft-foundry/...` through `huggingface_hub`, so we can see which models and deployment templates are used.
+
+Events include only public catalog metadata: the Hugging Face model ID, Microsoft Foundry model and deployment template names and versions, accelerator type and count, context length, environment, list price, number of instances, Azure region, harness name, time to ready, the outcome (with the Azure error code, such as `InsufficientQuota`, on failure), and a random ID per command to link a `deploy` to its `ready` event. Deployments of models from registries other than the Hugging Face collection report only their accelerators. Deployment names, Azure subscription, resource group and account names, endpoints, keys, error messages, and prompts are never collected.
+
+To disable telemetry, set `HF_HUB_DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` (telemetry is also disabled automatically when `HF_HUB_OFFLINE=1`).
+
 When you finish using the deployment, run `hf msft-foundry deployments delete my-gemma-4 --wait` to stop billing.

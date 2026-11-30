@@ -37,6 +37,7 @@ class Deployment:
     template: str | None
     accelerator_type: str | None
     instances: int | None
+    registry: str | None = None
 
     @classmethod
     def from_arm(cls, item: dict[str, Any]) -> "Deployment":
@@ -50,6 +51,7 @@ class Deployment:
             template=template_name(template) if template else None,
             accelerator_type=properties.get("acceleratorType"),
             instances=(item.get("sku") or {}).get("capacity"),
+            registry=model.split("/")[3] if model.startswith("azureml://registries/") else None,
         )
 
 
@@ -117,10 +119,11 @@ class Deployments:
         )
         return self.get(name)
 
-    def delete(self, name: str) -> None:
-        self.get(name)
+    def delete(self, name: str) -> Deployment:
+        deployment = self.get(name)
         self.azure.request("DELETE", f"{self.url}/{name}", not_found=self.not_found(name), params=self.params)
         logger.info("Deleting deployment '%s'", name)
+        return deployment
 
     def wait(self, name: str, interval: int = 30) -> Deployment:
         start = time.monotonic()
