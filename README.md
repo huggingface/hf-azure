@@ -13,13 +13,13 @@ Alternatively, install the standalone `hf-azure` command from [PyPI](https://pyp
 ```console
 $ hf azure --help
 usage: hf azure microsoft-foundry [-h]
-                                  {models,deploy,deployments,accounts,capacity,quota,pi,opencode}
+                                  {models,deploy,deployments,accounts,capacity,quota,pi,opencode,hermes,codex}
                                   ...
 
 Deploy open models from the Hugging Face collection on Microsoft Foundry
 
 positional arguments:
-  {models,deploy,deployments,accounts,capacity,quota,pi,opencode}
+  {models,deploy,deployments,accounts,capacity,quota,pi,opencode,hermes,codex}
     models              Browse the Hugging Face collection on Microsoft
                         Foundry
     deploy              Deploy a model
@@ -29,6 +29,8 @@ positional arguments:
     quota               Show the managed compute quota
     pi                  Launch pi with a Microsoft Foundry deployment
     opencode            Launch opencode with a Microsoft Foundry deployment
+    hermes              Launch hermes with a Microsoft Foundry deployment
+    codex               Launch codex with a Microsoft Foundry deployment
 
 options:
   -h, --help            show this help message and exit
@@ -80,11 +82,13 @@ print(completion.choices[0].message.content)
 
 ## Coding agents
 
-Launch [Pi](https://docs.pi.dev/latest/quickstart) 1.x or [OpenCode](https://opencode.ai/download) 2.x from your project directory against a ready deployment of a model with tool calling, as the CLI configures the endpoint and the key for you, and you can omit the deployment name when `FOUNDRY_DEPLOYMENT` is set or when there's only one ready deployment.
+Launch [Pi](https://docs.pi.dev/latest/quickstart) 1.x, [OpenCode](https://opencode.ai/download) 2.x, [Hermes Agent](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart), or [Codex](https://developers.openai.com/codex/cli) from your project directory against a ready deployment of a model with tool calling, as the CLI configures the endpoint and the key for you, and you can omit the deployment name when `FOUNDRY_DEPLOYMENT` is set or when there's only one ready deployment.
 
 ```bash
 hf azure microsoft-foundry pi my-gemma-4
 hf azure microsoft-foundry opencode my-gemma-4
+hf azure microsoft-foundry hermes my-gemma-4
+hf azure microsoft-foundry codex my-gemma-4
 ```
 
 Any argument after `--` is passed to the coding agent as is, so you can for example use `--continue` to resume the latest session.
@@ -94,7 +98,13 @@ hf azure microsoft-foundry pi my-gemma-4 -- -p "Remember the codename Cedar."
 hf azure microsoft-foundry pi my-gemma-4 -- --continue -p "What was the codename?"
 hf azure microsoft-foundry opencode my-gemma-4 -- run "Remember the codename Cedar."
 hf azure microsoft-foundry opencode my-gemma-4 -- run --continue "What was the codename?"
+hf azure microsoft-foundry hermes my-gemma-4 -- -z "Remember the codename Cedar."
+hf azure microsoft-foundry hermes my-gemma-4 -- --continue -z "What was the codename?"
+hf azure microsoft-foundry codex my-gemma-4 -- exec "Remember the codename Cedar."
+hf azure microsoft-foundry codex my-gemma-4 -- exec resume --last "What was the codename?"
 ```
+
+Pi and Codex run with their own settings and sessions for each deployment, kept under `~/.local/share/hf-azure`, while OpenCode and Hermes Agent keep using your own settings, memories, and sessions, with the deployment added on top for that run only.
 
 If you'd rather configure the coding agent yourself, the manual setups below use the [endpoint and key](#use-the-endpoint) with the 256K Gemma 4 template and a 4,096 token output limit, so adjust the context limit to match the deployment template you chose.
 
@@ -143,6 +153,43 @@ Merge this provider into your project's `opencode.json` and select `foundry/my-g
     }
   }
 }
+```
+
+</details>
+
+<details>
+<summary>Hermes Agent manual setup</summary>
+
+Merge this provider into `~/.hermes/config.yaml`, set `base_url` to the value of `OPENAI_BASE_URL`, and run `hermes --provider foundry --model my-gemma-4`.
+
+```yaml
+providers:
+  foundry:
+    name: Microsoft Foundry
+    base_url: https://my-foundry.services.ai.azure.com/openai/v1
+    key_env: OPENAI_API_KEY
+    models:
+      my-gemma-4:
+        context_length: 262144
+```
+
+</details>
+
+<details>
+<summary>Codex manual setup</summary>
+
+Save this profile as `~/.codex/foundry.config.toml`, set `base_url` to the value of `OPENAI_BASE_URL`, and run `codex --profile foundry`, making sure `model_reasoning_effort` isn't set in `~/.codex/config.toml`, since the profile inherits it and Microsoft Foundry rejects it for open models.
+
+```toml
+model = "my-gemma-4"
+model_provider = "foundry"
+model_context_window = 262144
+
+[model_providers.foundry]
+name = "Microsoft Foundry"
+base_url = "https://my-foundry.services.ai.azure.com/openai/v1"
+env_key = "OPENAI_API_KEY"
+wire_api = "responses"
 ```
 
 </details>

@@ -10,7 +10,12 @@ from hf_azure.client import Foundry
 from hf_azure.deployments import Deployment
 from hf_azure.errors import FoundryError
 
-HARNESSES = {"pi": "https://docs.pi.dev/latest/quickstart", "opencode": "https://opencode.ai/download"}
+HARNESSES = {
+    "pi": "https://docs.pi.dev/latest/quickstart",
+    "opencode": "https://opencode.ai/download",
+    "hermes": "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart",
+    "codex": "https://developers.openai.com/codex/cli",
+}
 KEY_ENV = "HF_AZURE_API_KEY"
 
 
@@ -49,16 +54,16 @@ def context_limit(foundry: Foundry, deployment: Deployment) -> int:
     return 8192
 
 
-def pi_profile(account: str, deployment: str, config: dict[str, object]) -> Path:
+def profile(harness: str, account: str, deployment: str, filename: str, content: str) -> Path:
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    profile = data_home / "hf-azure" / "pi" / account / deployment
-    profile.mkdir(mode=0o700, parents=True, exist_ok=True)
-    # A concurrent launch should only ever see a complete models.json.
-    with TemporaryDirectory(dir=profile) as directory:
-        pending = Path(directory) / "models.json"
-        pending.write_text(json.dumps(config), encoding="utf-8")
-        pending.replace(profile / "models.json")
-    return profile
+    directory = data_home / "hf-azure" / harness / account / deployment
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # A concurrent launch should only ever see a complete config file.
+    with TemporaryDirectory(dir=directory) as temporary:
+        pending = Path(temporary) / filename
+        pending.write_text(content, encoding="utf-8")
+        pending.replace(directory / filename)
+    return directory
 
 
 def launch(foundry: Foundry, harness: str, name: str | None, arguments: list[str]) -> int:
@@ -83,6 +88,12 @@ def launch(foundry: Foundry, harness: str, name: str | None, arguments: list[str
     model_id = f"{provider}/{name}"
     label = "Hugging Face on Microsoft Foundry"
 
+    def prepare(harness: str, filename: str, content: str) -> Path:
+        try:
+            return profile(harness, account.name, name, filename, content)
+        except OSError as error:
+            raise FoundryError(f"Could not prepare the {harness} profile: {error}") from error
+
     if harness == "pi":
         pi_config: dict[str, object] = {
             "providers": {
@@ -98,12 +109,9 @@ def launch(foundry: Foundry, harness: str, name: str | None, arguments: list[str
                 }
             }
         }
-        try:
-            env["PI_CODING_AGENT_DIR"] = str(pi_profile(account.name, name, pi_config))
-        except OSError as error:
-            raise FoundryError(f"Could not prepare the Pi profile: {error}") from error
+        env["PI_CODING_AGENT_DIR"] = str(prepare("pi", "models.json", json.dumps(pi_config)))
         command = [executable, "--model", model_id, *arguments]
-    else:
+    elif harness == "opencode":
         opencode_config = {
             "model": model_id,
             "small_model": model_id,
@@ -125,6 +133,33 @@ def launch(foundry: Foundry, harness: str, name: str | None, arguments: list[str
         }
         env["OPENCODE_CONFIG_CONTENT"] = json.dumps(opencode_config)
         command = [executable, "--standalone", *arguments]
+    elif harness == "hermes":
+        # Hermes reads a bare custom endpoint from CUSTOM_BASE_URL and its key from the
+        # <VENDOR>_API_KEY variable matching the host, so ~/.hermes is left untouched.
+        env["CUSTOM_BASE_URL"] = account.openai_base_url
+        env["AZURE_API_KEY"] = key
+        # Without these, Hermes resumes and runs its terminal tool in the home directory.
+        env["TERMINAL_CWD"] = os.getcwd()
+        command = [executable, "--provider", "custom", "--model", name, "--in", os.getcwd(), *arguments]
+    else:
+        # A separate CODEX_HOME, as settings such as model_reasoning_effort in ~/.codex/config.toml
+        # can't be unset with -c and make Microsoft Foundry reject every request.
+        codex_config = "\n".join(
+            [
+                f"model = {json.dumps(name)}",
+                f"model_provider = {json.dumps(provider)}",
+                f"model_context_window = {context}",
+                "",
+                f"[model_providers.{json.dumps(provider)}]",
+                f"name = {json.dumps(label)}",
+                f"base_url = {json.dumps(account.openai_base_url)}",
+                f"env_key = {json.dumps(KEY_ENV)}",
+                'wire_api = "responses"',
+                "",
+            ]
+        )
+        env["CODEX_HOME"] = str(prepare("codex", "config.toml", codex_config))
+        command = [executable, *arguments]
 
     telemetry.send(
         "launch", {**telemetry.deployment_fields(deployment), "harness": harness, "region": account.location}

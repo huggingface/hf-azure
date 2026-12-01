@@ -168,7 +168,7 @@ def run(args: argparse.Namespace) -> int | None:
             location = args.location or foundry.account.location
             empty = f"No managed compute quota in {location} for subscription {foundry.subscription_id}"
             emit(args, foundry.accounts.quota(location), ["accelerator_type", "used", "limit"], empty)
-        case "pi" | "opencode", _:
+        case "pi" | "opencode" | "hermes" | "codex", _:
             return launch(foundry, args.command, args.deployment, args.harness_args)
     return None
 

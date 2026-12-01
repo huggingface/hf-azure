@@ -40,4 +40,4 @@ curl "$(hf azure microsoft-foundry accounts info -o json | jq -r .openai_base_ur
 - Deployments can't reach the internet, send images as base64 data URIs instead of URLs.
 - Never print or store the API keys beyond what's needed for the request.
 
-Launch a coding harness with `hf azure microsoft-foundry pi <deployment>` or `hf azure microsoft-foundry opencode <deployment>`, placing any harness-specific arguments after `--`. [Coding agent setup in the README](https://github.com/huggingface/hf-azure/blob/main/README.md#coding-agents)
+Launch a coding harness with `hf azure microsoft-foundry <harness> <deployment>`, where `<harness>` is one of `pi`, `opencode`, `hermes`, or `codex`, placing any harness-specific arguments after `--`. [Coding agent setup in the README](https://github.com/huggingface/hf-azure/blob/main/README.md#coding-agents)
