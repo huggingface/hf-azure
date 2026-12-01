@@ -1,6 +1,6 @@
 [project]
 name = "hf-azure"
-version = "0.1.0"
+version = "0.3.0"
 description = "Hugging Face CLI extension to deploy open-models from the Hub, with optimized recipes, on Microsoft Foundry."
 readme = "README.md"
 authors = [
