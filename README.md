@@ -1,5 +1,7 @@
 # `hf-azure`
 
+![Deploy open models from the Hugging Face Hub on Microsoft Foundry with hf-azure](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/hf-azure/thumbnail.png)
+
 `hf-azure` is an extension for the [`hf` CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) to deploy open models from the Hugging Face Hub on [Microsoft Foundry](https://ai.azure.com/nextgen), using optimized recipes for managed compute on NVIDIA A100, NVIDIA H100, NVIDIA H200, or AMD MI300X, and to use those deployments from your own code or coding agents.
 
 ## Installation
