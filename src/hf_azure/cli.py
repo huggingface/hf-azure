@@ -195,8 +195,8 @@ def parser() -> argparse.ArgumentParser:
         "models",
         parents=[common],
         help="Browse the Hugging Face collection on Microsoft Foundry",
-        description="Run `hf azure microsoft-foundry models list` to list models, or see a model’s deployment templates with "
-        "`hf azure microsoft-foundry models google/gemma-4-31B-it deployment-templates`",
+        description="Run `hf azure microsoft-foundry models list` to list models, or see a model’s deployment "
+        "templates with `hf azure microsoft-foundry models google/gemma-4-31B-it deployment-templates`",
     )
     models.add_argument(
         "model_id", nargs="?", help="Pass list or omit this argument to browse, or enter a Hub ID to show a model"
