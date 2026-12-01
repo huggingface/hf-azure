@@ -98,12 +98,35 @@ hf azure microsoft-foundry opencode my-gemma-4 -- run "Remember the codename Ced
 hf azure microsoft-foundry opencode my-gemma-4 -- run --continue "What was the codename?"
 ```
 
+If you'd rather configure the coding agent yourself, the manual setups below use the [endpoint and key](#use-the-endpoint) with the 256K Gemma 4 template and a 4,096 token output limit, so adjust the context limit to match the deployment template you chose.
+
 <details>
-<summary>Manual provider setup</summary>
+<summary>Pi manual setup</summary>
 
-The examples below use the [endpoint and key](#use-the-endpoint) with the 256K Gemma 4 template and a 4,096 token output limit, so adjust the context limit to match the deployment template you chose.
+Merge this provider into `~/.pi/agent/models.json`, set `baseUrl` to the value of `OPENAI_BASE_URL`, and select `foundry/my-gemma-4`.
 
-For OpenCode, merge this provider into your project's `opencode.json` and select `foundry/my-gemma-4`.
+```json
+{
+  "providers": {
+    "foundry": {
+      "baseUrl": "https://my-foundry.services.ai.azure.com/openai/v1",
+      "api": "openai-completions",
+      "apiKey": "$OPENAI_API_KEY",
+      "compat": {"maxTokensField": "max_completion_tokens"},
+      "models": [
+        {"id": "my-gemma-4", "name": "Gemma 4 26B A4B", "input": ["text"], "contextWindow": 262144, "maxTokens": 4096}
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>OpenCode manual setup</summary>
+
+Merge this provider into your project's `opencode.json` and select `foundry/my-gemma-4`.
 
 ```json
 {
@@ -119,24 +142,6 @@ For OpenCode, merge this provider into your project's `opencode.json` and select
           "limit": {"context": 262144, "output": 4096}
         }
       }
-    }
-  }
-}
-```
-
-For Pi, merge this provider into `~/.pi/agent/models.json`, set `baseUrl` to the value of `OPENAI_BASE_URL`, and select `foundry/my-gemma-4`.
-
-```json
-{
-  "providers": {
-    "foundry": {
-      "baseUrl": "https://my-foundry.services.ai.azure.com/openai/v1",
-      "api": "openai-completions",
-      "apiKey": "$OPENAI_API_KEY",
-      "compat": {"maxTokensField": "max_completion_tokens"},
-      "models": [
-        {"id": "my-gemma-4", "name": "Gemma 4 26B A4B", "input": ["text"], "contextWindow": 262144, "maxTokens": 4096}
-      ]
     }
   }
 }
