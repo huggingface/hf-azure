@@ -10,6 +10,7 @@ from azure.core.exceptions import ClientAuthenticationError
 
 from hf_azure import telemetry
 from hf_azure.client import Foundry
+from hf_azure.deploy_code import deployment_code
 from hf_azure.deployments import Deployment
 from hf_azure.errors import FoundryError
 from hf_azure.harnesses import HARNESSES, launch
@@ -113,6 +114,16 @@ def run(args: argparse.Namespace) -> int | None:
             telemetry.send("view", {**telemetry.model_fields(model), "action": "deployment-templates"})
             empty = f"{args.model_id} has no deployment templates"
             emit(args, foundry.registry.templates(model, foundry.prices), TEMPLATE_COLUMNS, empty)
+        case "deploy", _ if args.dry_run or args.print_code:
+            plan = foundry.plan_deployment(
+                args.model_id, args.deployment_template, args.name, args.instances, args.version
+            )
+            output = (
+                deployment_code(plan, wait=not args.no_wait)
+                if args.print_code
+                else json.dumps({"method": "PUT", **asdict(plan)}, indent=2) + "\n"
+            )
+            sys.stdout.write(output)
         case "deploy", _:
             model, template = foundry.plan(args.model_id, args.deployment_template, args.instances, args.version)
             fields = {
@@ -220,6 +231,11 @@ def parser() -> argparse.ArgumentParser:
     )
     deploy.add_argument("--instances", type=int, default=1, help="Number of instances")
     deploy.add_argument("--no-wait", action="store_true", help="Return without waiting for the deployment")
+    preview = deploy.add_mutually_exclusive_group()
+    preview.add_argument("--dry-run", action="store_true", help="Print the Azure request as JSON without deploying")
+    preview.add_argument(
+        "--print-code", action="store_true", help="Print a standalone Python script without deploying"
+    )
 
     deployments = group("deployments", "Manage the deployments")
     deployments.add_parser("list", parents=[common], help="List the deployments")

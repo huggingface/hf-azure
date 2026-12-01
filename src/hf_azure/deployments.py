@@ -29,6 +29,14 @@ def validate_name(name: str) -> None:
         )
 
 
+@dataclass(frozen=True)
+class DeploymentPlan:
+    name: str
+    url: str
+    api_version: str
+    body: dict[str, Any]
+
+
 @dataclass
 class Deployment:
     name: str
@@ -76,27 +84,16 @@ class Deployments:
         item = self.azure.request("GET", f"{self.url}/{name}", not_found=self.not_found(name), params=self.params)
         return Deployment.from_arm(item)
 
-    def create(self, model: Model, template: Template, name: str | None = None, instances: int = 1) -> Deployment:
+    def plan(self, model: Model, template: Template, name: str | None = None, instances: int = 1) -> DeploymentPlan:
         name = name or default_deployment_name(model.name)
         validate_name(name)
-        price = f", ${template.price_per_hour}/hour" if template.price_per_hour is not None else ""
-        logger.info(
-            "Deploying %s (version %s) as '%s' with %s (%s x %s x %s instance(s)%s)",
-            model.hub_id or model.name,
-            model.version,
-            name,
-            template.name,
-            template.accelerator_count,
-            template.accelerator_type,
-            instances,
-            price,
-        )
-        self.azure.request(
-            "PUT",
-            f"{self.url}/{name}",
-            not_found=f"Microsoft Foundry resource '{self.account.name}' not found",
-            params=self.params,
-            json={
+        if type(instances) is not int or instances < 1:
+            raise ValueError("--instances must be a positive integer")
+        return DeploymentPlan(
+            name=name,
+            url=f"{self.url}/{name}",
+            api_version=API_VERSION,
+            body={
                 "sku": {"name": SKU, "capacity": instances},
                 "properties": {
                     "model": model.uri,
@@ -106,7 +103,29 @@ class Deployments:
                 },
             },
         )
-        return self.get(name)
+
+    def create(self, model: Model, template: Template, name: str | None = None, instances: int = 1) -> Deployment:
+        plan = self.plan(model, template, name, instances)
+        price = f", ${template.price_per_hour}/hour" if template.price_per_hour is not None else ""
+        logger.info(
+            "Deploying %s (version %s) as '%s' with %s (%s x %s x %s instance(s)%s)",
+            model.hub_id or model.name,
+            model.version,
+            plan.name,
+            template.name,
+            template.accelerator_count,
+            template.accelerator_type,
+            instances,
+            price,
+        )
+        self.azure.request(
+            "PUT",
+            plan.url,
+            not_found=f"Microsoft Foundry resource '{self.account.name}' not found",
+            params={"api-version": plan.api_version},
+            json=plan.body,
+        )
+        return self.get(plan.name)
 
     def update(self, name: str, instances: int) -> Deployment:
         logger.info("Scaling deployment '%s' to %s instance(s)", name, instances)

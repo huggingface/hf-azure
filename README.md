@@ -37,6 +37,20 @@ hf azure microsoft-foundry deploy google/gemma-4-26B-A4B-it --name my-gemma-4
 
 Deploying uses the default recipe and waits until it's ready, usually around 20 minutes. Pass `--deployment-template 256k-nvidia-h100` for another recipe or `--no-wait` to return immediately, and delete the deployment with `hf azure microsoft-foundry deployments delete my-gemma-4 --wait` to stop billing.
 
+### Preview a deployment
+
+Use `--dry-run` to print the Azure deployment request as JSON, or
+`--print-code` to export a standalone Python script. Both commands resolve the
+model, template, and account without creating Azure resources.
+
+```bash
+hf azure microsoft-foundry deploy google/gemma-4-26B-A4B-it --name my-gemma-4 --dry-run
+hf azure microsoft-foundry deploy google/gemma-4-26B-A4B-it --name my-gemma-4 --print-code > deploy.py
+```
+
+The generated script uses `azure-identity` and `requests`. It waits for the
+deployment to succeed unless you pass `--no-wait` when exporting it.
+
 ## Use the endpoint
 
 Export the key and base URL, then use the deployment name as the model in `/chat/completions` (or `/responses`, where supported).
@@ -137,7 +151,7 @@ npx skills add huggingface/hf-azure --skill hf-azure
 | `hf azure microsoft-foundry ...` | Description |
 |---|---|
 | `models [list\|<model> [info\|deployment-templates]]` | Browse models and their deployment templates |
-| `deploy <model>` | Deploy a model |
+| `deploy <model> [--dry-run\|--print-code]` | Deploy or preview a model |
 | `deployments {list,status,wait,scale,delete}` | Manage deployments |
 | `accounts {list,info,keys,create}` | Manage Microsoft Foundry resources |
 | `capacity` / `quota` | Show GPU availability and quota |
