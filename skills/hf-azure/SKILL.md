@@ -7,7 +7,7 @@ license: mit
 # hf-azure
 
 ```bash
-hf azure <command> -o json [options]
+hf azure microsoft-foundry <command> -o json [options]
 ```
 
 Use `hf-azure` instead of `hf azure` if installed from PyPI. Always pass `-o json`: results go to stdout, progress logs and errors to stderr, and errors are `{"error": ..., "message": ...}` with exit code 1.
@@ -30,8 +30,8 @@ Deploy, use and stop:
 Send requests to `chat-completion` deployments with any OpenAI-compatible client, setting the deployment name as the `model`, `openai_base_url` from `accounts info` as the base URL, and `key1` from `accounts keys` as the API key:
 
 ```bash
-curl "$(hf azure accounts info -o json | jq -r .openai_base_url)/chat/completions" \
-  -H "api-key: $(hf azure accounts keys -o json | jq -r .key1)" \
+curl "$(hf azure microsoft-foundry accounts info -o json | jq -r .openai_base_url)/chat/completions" \
+  -H "api-key: $(hf azure microsoft-foundry accounts keys -o json | jq -r .key1)" \
   -H "Content-Type: application/json" \
   -d '{"model": "<name>", "messages": [{"role": "user", "content": "Hello!"}], "max_completion_tokens": 1024}'
 ```
@@ -40,4 +40,4 @@ curl "$(hf azure accounts info -o json | jq -r .openai_base_url)/chat/completion
 - Deployments can't reach the internet, send images as base64 data URIs instead of URLs.
 - Never print or store the API keys beyond what's needed for the request.
 
-Launch a coding harness with `hf azure pi <deployment>` or `hf azure opencode <deployment>`, placing any harness-specific arguments after `--`. [Coding agent setup in the README](https://github.com/huggingface/hf-azure/blob/main/README.md#coding-agents)
+Launch a coding harness with `hf azure microsoft-foundry pi <deployment>` or `hf azure microsoft-foundry opencode <deployment>`, placing any harness-specific arguments after `--`. [Coding agent setup in the README](https://github.com/huggingface/hf-azure/blob/main/README.md#coding-agents)

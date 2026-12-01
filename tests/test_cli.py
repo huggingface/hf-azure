@@ -35,3 +35,24 @@ def test_models_list(
 
     assert cli.main() == 0
     assert json.loads(capsys.readouterr().out) == names
+
+
+@pytest.mark.parametrize("prefix", [[], ["microsoft-foundry"]])
+def test_microsoft_foundry_prefix_is_optional(
+    prefix: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(
+        cli, "Foundry", lambda **kwargs: SimpleNamespace(registry=SimpleNamespace(models=lambda search: ["a--b"]))
+    )
+    monkeypatch.setattr(sys, "argv", ["hf-azure", *prefix, "models", "list", "-o", "json"])
+    assert cli.main() == 0
+    assert json.loads(capsys.readouterr().out) == ["a--b"]
+
+
+def test_microsoft_foundry_prefix_with_harness_args(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str | None, list[str]]] = []
+    monkeypatch.setattr(cli, "Foundry", lambda **kwargs: None)
+    monkeypatch.setattr(cli, "launch", lambda foundry, harness, name, args: calls.append((harness, name, args)) or 0)
+    monkeypatch.setattr(sys, "argv", ["hf-azure", "microsoft-foundry", "pi", "my-gemma", "--", "-p", "hi"])
+    assert cli.main() == 0
+    assert calls == [("pi", "my-gemma", ["-p", "hi"])]

@@ -279,7 +279,7 @@ def test_model(foundry: Foundry) -> None:
 
 
 def test_unknown_model(foundry: Foundry) -> None:
-    with pytest.raises(NotFoundError, match="hf azure models --search"):
+    with pytest.raises(NotFoundError, match="hf azure microsoft-foundry models --search"):
         foundry.registry.model("org/unknown")
 
 

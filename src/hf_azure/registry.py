@@ -92,7 +92,7 @@ class Registry:
         except NotFoundError as error:
             raise NotFoundError(
                 f"Model '{model_id}' is not available in the Hugging Face collection on Microsoft Foundry, "
-                "find the available ones with `hf azure models --search <query>`"
+                "find the available ones with `hf azure microsoft-foundry models --search <query>`"
             ) from error
         version = version or latest["properties"]["latestVersion"]
         try:

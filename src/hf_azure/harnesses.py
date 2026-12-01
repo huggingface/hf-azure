@@ -26,7 +26,9 @@ def select_deployment(foundry: Foundry, name: str | None) -> Deployment:
     if len(ready) == 1:
         return ready[0]
     if not ready:
-        raise FoundryError("No ready deployments in this Microsoft Foundry resource. Run `hf azure deployments list`.")
+        raise FoundryError(
+            "No ready deployments in this Microsoft Foundry resource. Run `hf azure microsoft-foundry deployments list`."
+        )
     names = ", ".join(sorted(deployment.name for deployment in ready))
     raise FoundryError(f"Multiple deployments are ready. Pass a deployment name or set FOUNDRY_DEPLOYMENT: {names}")
 

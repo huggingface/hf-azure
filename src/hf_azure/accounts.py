@@ -76,7 +76,7 @@ class Accounts:
         if not accounts:
             raise NotFoundError(
                 f"No Microsoft Foundry resources found in subscription {self.subscription_id}, "
-                "create one with `hf azure accounts create`"
+                "create one with `hf azure microsoft-foundry accounts create`"
             )
         names = ", ".join(account.name for account in accounts)
         raise ValueError(f"Found {len(accounts)} Microsoft Foundry resources, set --account to one of: {names}")
