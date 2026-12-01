@@ -4,12 +4,12 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from hf_msft_foundry.accounts import API_VERSION, Account
-from hf_msft_foundry.azure import AzureClient
-from hf_msft_foundry.errors import DeploymentFailedError, NotFoundError
-from hf_msft_foundry.registry import Model, Template, template_name
+from hf_azure.accounts import API_VERSION, Account
+from hf_azure.azure import AzureClient
+from hf_azure.errors import DeploymentFailedError, NotFoundError
+from hf_azure.registry import Model, Template, template_name
 
-logger = logging.getLogger("hf_msft_foundry")
+logger = logging.getLogger("hf_azure")
 
 SKU = "GlobalManagedCompute"
 NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{2,64}")

@@ -1,14 +1,14 @@
-# `hf-msft-foundry`
+# `hf-azure`
 
-`hf-msft-foundry` is an open-source extension for the [`hf` CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) to easily manage and deploy open-models from the Hugging Face Hub on [Microsoft Foundry](https://ai.azure.com/nextgen) with optimized recipes for managed compute on NVIDIA A100, NVIDIA H100, NVIDIA H200, or AMD MI300X.
+`hf-azure` is an open-source extension for the [`hf` CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) to easily manage and deploy open-models from the Hugging Face Hub on [Microsoft Foundry](https://ai.azure.com/nextgen) with optimized recipes for managed compute on NVIDIA A100, NVIDIA H100, NVIDIA H200, or AMD MI300X.
 
 ## Installation
 
 ```bash
-hf extensions install huggingface/hf-msft-foundry
+hf extensions install huggingface/hf-azure
 ```
 
-Install the standalone `hf-msft-foundry` command with `pip install hf-msft-foundry` or `uv tool install hf-msft-foundry`. [PyPI](https://pypi.org/project/hf-msft-foundry/)
+Install the standalone `hf-azure` command with `pip install hf-azure` or `uv tool install hf-azure`. [PyPI](https://pypi.org/project/hf-azure/)
 
 ## Authentication
 
@@ -17,7 +17,7 @@ Authenticate with `az login`, a service principal, or a managed identity, then u
 To create a Microsoft Foundry resource, run the following command.
 
 ```bash
-hf msft-foundry accounts create my-foundry --resource-group my-foundry-rg --location eastus
+hf azure accounts create my-foundry --resource-group my-foundry-rg --location eastus
 ```
 
 ## Deploy a model
@@ -31,10 +31,10 @@ hf msft-foundry accounts create my-foundry --resource-group my-foundry-rg --loca
 Browse the catalog to see the GPUs, context lengths, and hourly prices for a model's recipes, then use `quota` and `capacity` to check GPU availability before deploying.
 
 ```bash
-hf msft-foundry models list
-hf msft-foundry models list --search "gemma 4"
-hf msft-foundry models google/gemma-4-26B-A4B-it deployment-templates
-hf msft-foundry deploy google/gemma-4-26B-A4B-it --name my-gemma-4
+hf azure models list
+hf azure models list --search "gemma 4"
+hf azure models google/gemma-4-26B-A4B-it deployment-templates
+hf azure deploy google/gemma-4-26B-A4B-it --name my-gemma-4
 ```
 
 The CLI uses the default recipe and waits until the deployment is ready, which typically takes around 20 minutes. Use `--deployment-template 256k-nvidia-h100` to select another recipe or `--no-wait` to return immediately, and keep the generated deployment name from the command output if you omit `--name`.
@@ -44,8 +44,8 @@ The CLI uses the default recipe and waits until the deployment is ready, which t
 Export the key and the base URL ending in `/openai/v1`, then use the deployment name as the model ID when calling `/chat/completions` or, for supported models and templates, `/responses`.
 
 ```bash
-export OPENAI_BASE_URL=$(hf msft-foundry accounts info -o json | jq -r .openai_base_url)
-export OPENAI_API_KEY=$(hf msft-foundry accounts keys -o json | jq -r .key1)
+export OPENAI_BASE_URL=$(hf azure accounts info -o json | jq -r .openai_base_url)
+export OPENAI_API_KEY=$(hf azure accounts keys -o json | jq -r .key1)
 ```
 
 ```python
@@ -67,8 +67,8 @@ Send images as base64 data URIs because deployments cannot fetch remote URLs.
 Choose a model that supports tool calling if the agent needs to read or edit files, then launch Pi 1.x or OpenCode 2.x from your project directory once the deployment reaches `Succeeded`. The harness executable must be on `PATH`, and your Azure identity needs permission to list the Microsoft Foundry account keys. [Install Pi](https://docs.pi.dev/latest/quickstart) or [install OpenCode](https://opencode.ai/download).
 
 ```bash
-hf msft-foundry pi my-gemma-4
-hf msft-foundry opencode my-gemma-4
+hf azure pi my-gemma-4
+hf azure opencode my-gemma-4
 ```
 
 Both launchers configure the endpoint and credentials automatically, and you can omit the deployment name when `FOUNDRY_DEPLOYMENT` is set or the account has one ready deployment. Pi stores sessions in a profile per account and deployment, while OpenCode starts a standalone server and uses its usual session storage.
@@ -76,10 +76,10 @@ Both launchers configure the endpoint and credentials automatically, and you can
 Pass harness arguments after `--`, using `--continue` to resume the latest session or `--session` to select a specific one.
 
 ```bash
-hf msft-foundry pi my-gemma-4 -- -p "Remember the codename Cedar."
-hf msft-foundry pi my-gemma-4 -- --continue -p "What was the codename?"
-hf msft-foundry opencode my-gemma-4 -- run "Remember the codename Cedar."
-hf msft-foundry opencode my-gemma-4 -- run --continue "What was the codename?"
+hf azure pi my-gemma-4 -- -p "Remember the codename Cedar."
+hf azure pi my-gemma-4 -- --continue -p "What was the codename?"
+hf azure opencode my-gemma-4 -- run "Remember the codename Cedar."
+hf azure opencode my-gemma-4 -- run --continue "What was the codename?"
 ```
 
 <details>
@@ -130,10 +130,10 @@ For Pi, merge this provider into `~/.pi/agent/models.json`, set `baseUrl` to the
 
 ## Agent skill
 
-Install the `hf-msft-foundry` skill from your project directory to give your agent the steps for finding models, choosing a recipe, and managing deployments. [Read the skill](https://github.com/huggingface/hf-msft-foundry/blob/main/skills/hf-msft-foundry/SKILL.md).
+Install the `hf-azure` skill from your project directory to give your agent the steps for finding models, choosing a recipe, and managing deployments. [Read the skill](https://github.com/huggingface/hf-azure/blob/main/skills/hf-azure/SKILL.md).
 
 ```bash
-npx skills add huggingface/hf-msft-foundry --skill hf-msft-foundry
+npx skills add huggingface/hf-azure --skill hf-azure
 ```
 
 ## Commands
@@ -147,14 +147,14 @@ npx skills add huggingface/hf-msft-foundry --skill hf-msft-foundry
 | `capacity` / `quota` | Show the available accelerators and the managed compute quota |
 | `pi [<deployment>]` / `opencode [<deployment>]` | Launch a coding agent against a ready chat deployment |
 
-For machine-readable results and errors, pass `-o json` to `hf msft-foundry`.
+For machine-readable results and errors, pass `-o json` to `hf azure`.
 
 ## Telemetry
 
-The CLI sends anonymous usage events (`view`, `deploy`, `ready`, `failed`, `scale`, `delete`, `launch`, and `account`) to `https://huggingface.co/api/telemetry/hf-msft-foundry/...` through `huggingface_hub`, so we can see which models and deployment templates are used.
+The CLI sends anonymous usage events (`view`, `deploy`, `ready`, `failed`, `scale`, `delete`, `launch`, and `account`) to `https://huggingface.co/api/telemetry/hf-azure/...` through `huggingface_hub`, so we can see which models and deployment templates are used.
 
 Events include only public catalog metadata: the Hugging Face model ID, Microsoft Foundry model and deployment template names and versions, accelerator type and count, context length, environment, list price, number of instances, Azure region, harness name, time to ready, the outcome (with the Azure error code, such as `InsufficientQuota`, on failure), and a random ID per command to link a `deploy` to its `ready` event. Deployments of models from registries other than the Hugging Face collection report only their accelerators. Deployment names, Azure subscription, resource group and account names, endpoints, keys, error messages, and prompts are never collected.
 
 To disable telemetry, set `HF_HUB_DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` (telemetry is also disabled automatically when `HF_HUB_OFFLINE=1`).
 
-When you finish using the deployment, run `hf msft-foundry deployments delete my-gemma-4 --wait` to stop billing.
+When you finish using the deployment, run `hf azure deployments delete my-gemma-4 --wait` to stop billing.

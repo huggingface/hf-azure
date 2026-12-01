@@ -6,11 +6,11 @@ from typing import cast
 
 import pytest
 
-from hf_msft_foundry import cli, harnesses
-from hf_msft_foundry.accounts import Account
-from hf_msft_foundry.client import Foundry
-from hf_msft_foundry.deployments import Deployment
-from hf_msft_foundry.errors import FoundryError
+from hf_azure import cli, harnesses
+from hf_azure.accounts import Account
+from hf_azure.client import Foundry
+from hf_azure.deployments import Deployment
+from hf_azure.errors import FoundryError
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def test_harness_passes_arguments_and_exit_status(
     monkeypatch.setattr(cli, "Foundry", lambda **kwargs: foundry)
     monkeypatch.setattr(harnesses.shutil, "which", lambda name: f"/bin/{name}")
     monkeypatch.setattr(
-        sys, "argv", ["hf-msft-foundry", harness, "my-model", "--account", "my-account", "--", "--flag", "test prompt"]
+        sys, "argv", ["hf-azure", harness, "my-model", "--account", "my-account", "--", "--flag", "test prompt"]
     )
 
     def execute(command: list[str], *, env: dict[str, str], check: bool) -> SimpleNamespace:

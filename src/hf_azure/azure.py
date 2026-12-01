@@ -6,7 +6,7 @@ from azure.identity import DefaultAzureCredential
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from hf_msft_foundry.errors import AzureRequestError, NotFoundError
+from hf_azure.errors import AzureRequestError, NotFoundError
 
 ARM = "https://management.azure.com"
 RETRY = Retry(total=5, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504], respect_retry_after_header=True)

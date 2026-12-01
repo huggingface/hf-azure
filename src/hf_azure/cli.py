@@ -8,13 +8,13 @@ from typing import Any
 
 from azure.core.exceptions import ClientAuthenticationError
 
-from hf_msft_foundry import telemetry
-from hf_msft_foundry.client import Foundry
-from hf_msft_foundry.deployments import Deployment
-from hf_msft_foundry.errors import FoundryError
-from hf_msft_foundry.harnesses import HARNESSES, launch
+from hf_azure import telemetry
+from hf_azure.client import Foundry
+from hf_azure.deployments import Deployment
+from hf_azure.errors import FoundryError
+from hf_azure.harnesses import HARNESSES, launch
 
-logger = logging.getLogger("hf_msft_foundry")
+logger = logging.getLogger("hf_azure")
 
 TEMPLATE_COLUMNS = [
     "name",
@@ -180,7 +180,7 @@ def parser() -> argparse.ArgumentParser:
     )
 
     root = argparse.ArgumentParser(
-        prog="hf msft-foundry",
+        prog="hf azure",
         description="Deploy open models from the Hugging Face collection on Microsoft Foundry",
     )
     commands = root.add_subparsers(dest="command", required=True)
@@ -192,8 +192,8 @@ def parser() -> argparse.ArgumentParser:
         "models",
         parents=[common],
         help="Browse the Hugging Face collection on Microsoft Foundry",
-        description="Run `hf msft-foundry models list` to list models, or see a model’s deployment templates with "
-        "`hf msft-foundry models google/gemma-4-31B-it deployment-templates`",
+        description="Run `hf azure models list` to list models, or see a model’s deployment templates with "
+        "`hf azure models google/gemma-4-31B-it deployment-templates`",
     )
     models.add_argument(
         "model_id", nargs="?", help="Pass list or omit this argument to browse, or enter a Hub ID to show a model"

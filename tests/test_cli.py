@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_msft_foundry import cli
+from hf_azure import cli
 
 
 def test_cli_json_errors(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
@@ -12,7 +12,7 @@ def test_cli_json_errors(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Capture
         raise ValueError("Template 'nope' is not available")
 
     monkeypatch.setattr(cli, "run", fail)
-    monkeypatch.setattr(sys, "argv", ["hf-msft-foundry", "deployments", "list", "-o", "json"])
+    monkeypatch.setattr(sys, "argv", ["hf-azure", "deployments", "list", "-o", "json"])
     assert cli.main() == 1
     assert json.loads(capsys.readouterr().err) == {
         "error": "ValueError",
@@ -31,7 +31,7 @@ def test_models_list(
         return names
 
     monkeypatch.setattr(cli, "Foundry", lambda **kwargs: SimpleNamespace(registry=SimpleNamespace(models=models)))
-    monkeypatch.setattr(sys, "argv", ["hf-msft-foundry", "models", *model_args, "--search", "gemma 4", "-o", "json"])
+    monkeypatch.setattr(sys, "argv", ["hf-azure", "models", *model_args, "--search", "gemma 4", "-o", "json"])
 
     assert cli.main() == 0
     assert json.loads(capsys.readouterr().out) == names

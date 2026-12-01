@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from hf_msft_foundry.azure import AzureClient
-from hf_msft_foundry.errors import NotFoundError
-from hf_msft_foundry.pricing import Prices
+from hf_azure.azure import AzureClient
+from hf_azure.errors import NotFoundError
+from hf_azure.pricing import Prices
 
 REGISTRY = "azure-huggingface"
 REGISTRY_HOST = "https://eastus.api.azureml.ms"
@@ -92,7 +92,7 @@ class Registry:
         except NotFoundError as error:
             raise NotFoundError(
                 f"Model '{model_id}' is not available in the Hugging Face collection on Microsoft Foundry, "
-                "find the available ones with `hf msft-foundry models --search <query>`"
+                "find the available ones with `hf azure models --search <query>`"
             ) from error
         version = version or latest["properties"]["latestVersion"]
         try:

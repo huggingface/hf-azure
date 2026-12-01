@@ -5,8 +5,8 @@ import pytest
 from huggingface_hub.utils._headers import _http_user_agent
 from test_client import ACCOUNT_ID, SUBSCRIPTION, FakeArm, Req, Resp, make_foundry
 
-from hf_msft_foundry import cli, telemetry
-from hf_msft_foundry.deployments import Deployment
+from hf_azure import cli, telemetry
+from hf_azure.deployments import Deployment
 
 SECRETS = ("my-gemma", "demo", SUBSCRIPTION, "secret1", "Quota exceeded for subscription")
 
@@ -22,7 +22,7 @@ def events(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
 def run_cli(monkeypatch: pytest.MonkeyPatch, arm: Any, *arguments: str) -> int:
     monkeypatch.setattr(cli, "Foundry", lambda **kwargs: make_foundry(arm))
-    monkeypatch.setattr(sys, "argv", ["hf-msft-foundry", *arguments, "-o", "json"])
+    monkeypatch.setattr(sys, "argv", ["hf-azure", *arguments, "-o", "json"])
     return cli.main()
 
 
@@ -35,9 +35,9 @@ def test_deploy_events(monkeypatch: pytest.MonkeyPatch, events: list[dict[str, A
     arguments = ["deploy", "google/gemma-4-31B-it", "--template", "256k-nvidia-2xh100", "--name", "my-gemma"]
     assert run_cli(monkeypatch, FakeArm(), *arguments, "--instances", "2") == 0
 
-    assert [e["topic"] for e in events] == ["hf-msft-foundry/deploy", "hf-msft-foundry/ready"]
+    assert [e["topic"] for e in events] == ["hf-azure/deploy", "hf-azure/ready"]
     deploy, ready = (e["user_agent"] for e in events)
-    assert events[0]["library_name"] == "hf-msft-foundry"
+    assert events[0]["library_name"] == "hf-azure"
     assert deploy == {
         "event": "deploy",
         "session_id": telemetry.SESSION_ID,

@@ -5,11 +5,11 @@ from functools import cached_property
 import requests
 from azure.core.credentials import TokenCredential
 
-from hf_msft_foundry.accounts import Account, Accounts
-from hf_msft_foundry.azure import ARM, AzureClient
-from hf_msft_foundry.deployments import Deployment, Deployments
-from hf_msft_foundry.pricing import Prices
-from hf_msft_foundry.registry import Model, Registry, Template
+from hf_azure.accounts import Account, Accounts
+from hf_azure.azure import ARM, AzureClient
+from hf_azure.deployments import Deployment, Deployments
+from hf_azure.pricing import Prices
+from hf_azure.registry import Model, Registry, Template
 
 
 class Foundry:

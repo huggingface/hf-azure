@@ -5,13 +5,13 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from hf_msft_foundry import telemetry
-from hf_msft_foundry.client import Foundry
-from hf_msft_foundry.deployments import Deployment
-from hf_msft_foundry.errors import FoundryError
+from hf_azure import telemetry
+from hf_azure.client import Foundry
+from hf_azure.deployments import Deployment
+from hf_azure.errors import FoundryError
 
 HARNESSES = {"pi": "https://docs.pi.dev/latest/quickstart", "opencode": "https://opencode.ai/download"}
-KEY_ENV = "HF_MSFT_FOUNDRY_API_KEY"
+KEY_ENV = "HF_AZURE_API_KEY"
 
 
 def select_deployment(foundry: Foundry, name: str | None) -> Deployment:
@@ -26,9 +26,7 @@ def select_deployment(foundry: Foundry, name: str | None) -> Deployment:
     if len(ready) == 1:
         return ready[0]
     if not ready:
-        raise FoundryError(
-            "No ready deployments in this Microsoft Foundry resource. Run `hf msft-foundry deployments list`."
-        )
+        raise FoundryError("No ready deployments in this Microsoft Foundry resource. Run `hf azure deployments list`.")
     names = ", ".join(sorted(deployment.name for deployment in ready))
     raise FoundryError(f"Multiple deployments are ready. Pass a deployment name or set FOUNDRY_DEPLOYMENT: {names}")
 
@@ -50,7 +48,7 @@ def context_limit(foundry: Foundry, deployment: Deployment) -> int:
 
 def pi_profile(account: str, deployment: str, config: dict[str, object]) -> Path:
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    profile = data_home / "hf-msft-foundry" / "pi" / account / deployment
+    profile = data_home / "hf-azure" / "pi" / account / deployment
     profile.mkdir(mode=0o700, parents=True, exist_ok=True)
     # A concurrent launch should only ever see a complete models.json.
     with TemporaryDirectory(dir=profile) as directory:

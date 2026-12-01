@@ -3,10 +3,10 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from hf_msft_foundry.azure import ARM, AzureClient
-from hf_msft_foundry.errors import FoundryError, NotFoundError
+from hf_azure.azure import ARM, AzureClient
+from hf_azure.errors import FoundryError, NotFoundError
 
-logger = logging.getLogger("hf_msft_foundry")
+logger = logging.getLogger("hf_azure")
 
 OFFER = "GlobalManagedCompute"
 API_VERSION = "2026-11-01"
@@ -76,7 +76,7 @@ class Accounts:
         if not accounts:
             raise NotFoundError(
                 f"No Microsoft Foundry resources found in subscription {self.subscription_id}, "
-                "create one with `hf msft-foundry accounts create`"
+                "create one with `hf azure accounts create`"
             )
         names = ", ".join(account.name for account in accounts)
         raise ValueError(f"Found {len(accounts)} Microsoft Foundry resources, set --account to one of: {names}")

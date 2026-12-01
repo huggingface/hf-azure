@@ -9,10 +9,10 @@ import requests
 from azure.core.credentials import AccessToken
 from requests.adapters import BaseAdapter
 
-from hf_msft_foundry.client import Foundry
-from hf_msft_foundry.deployments import default_deployment_name
-from hf_msft_foundry.errors import AzureRequestError, DeploymentFailedError, NotFoundError
-from hf_msft_foundry.registry import to_foundry_name
+from hf_azure.client import Foundry
+from hf_azure.deployments import default_deployment_name
+from hf_azure.errors import AzureRequestError, DeploymentFailedError, NotFoundError
+from hf_azure.registry import to_foundry_name
 
 SUBSCRIPTION = "00000000-0000-0000-0000-000000000000"
 ACCOUNT_ID = (
@@ -279,7 +279,7 @@ def test_model(foundry: Foundry) -> None:
 
 
 def test_unknown_model(foundry: Foundry) -> None:
-    with pytest.raises(NotFoundError, match="hf msft-foundry models --search"):
+    with pytest.raises(NotFoundError, match="hf azure models --search"):
         foundry.registry.model("org/unknown")
 
 

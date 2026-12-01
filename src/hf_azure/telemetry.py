@@ -16,10 +16,10 @@ from threading import Thread
 from huggingface_hub import constants
 from huggingface_hub.utils import _telemetry, send_telemetry
 
-from hf_msft_foundry.deployments import Deployment
-from hf_msft_foundry.registry import REGISTRY, Model, Template
+from hf_azure.deployments import Deployment
+from hf_azure.registry import REGISTRY, Model, Template
 
-LIBRARY = "hf-msft-foundry"
+LIBRARY = "hf-azure"
 TRUTHY = frozenset({"1", "true", "yes", "on"})
 UNSAFE = re.compile(r"[^A-Za-z0-9._-]+")
 # A random ID per CLI invocation to correlate e.g. `deploy` with its `ready` event, never persisted.
