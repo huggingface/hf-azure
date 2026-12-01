@@ -13,7 +13,7 @@ hf extensions install huggingface/hf-azure
 Alternatively, install the standalone `hf-azure` command from [PyPI](https://pypi.org/project/hf-azure/) with `uv tool install hf-azure` or `pip install hf-azure`, and then run `hf-azure` wherever the examples below use `hf azure`.
 
 ```console
-$ hf-azure --help
+$ hf azure --help
 usage: hf azure microsoft-foundry [-h]
                                   {models,deploy,deployments,accounts,capacity,quota,pi,opencode}
                                   ...
