@@ -85,23 +85,13 @@ print(completion.choices[0].message.content)
 Launch [Pi](https://docs.pi.dev/latest/quickstart) 1.x, [OpenCode](https://opencode.ai/download) 2.x, [Hermes Agent](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart), or [Codex](https://developers.openai.com/codex/cli) from your project directory against a ready deployment of a model with tool calling, as the CLI configures the endpoint and the key for you, and you can omit the deployment name when `FOUNDRY_DEPLOYMENT` is set or when there's only one ready deployment.
 
 ```bash
-hf azure microsoft-foundry pi my-gemma-4
-hf azure microsoft-foundry opencode my-gemma-4
-hf azure microsoft-foundry hermes my-gemma-4
-hf azure microsoft-foundry codex my-gemma-4
+hf azure microsoft-foundry <harness> my-gemma-4
 ```
 
-Any argument after `--` is passed to the coding agent as is, so you can for example use `--continue` to resume the latest session.
+Replace `<harness>` with `pi`, `opencode`, `hermes`, or `codex`, and put any argument for the coding agent after `--` so it's passed as is, for example to resume the latest Pi session.
 
 ```bash
-hf azure microsoft-foundry pi my-gemma-4 -- -p "Remember the codename Cedar."
-hf azure microsoft-foundry pi my-gemma-4 -- --continue -p "What was the codename?"
-hf azure microsoft-foundry opencode my-gemma-4 -- run "Remember the codename Cedar."
-hf azure microsoft-foundry opencode my-gemma-4 -- run --continue "What was the codename?"
-hf azure microsoft-foundry hermes my-gemma-4 -- -z "Remember the codename Cedar."
-hf azure microsoft-foundry hermes my-gemma-4 -- --continue -z "What was the codename?"
-hf azure microsoft-foundry codex my-gemma-4 -- exec "Remember the codename Cedar."
-hf azure microsoft-foundry codex my-gemma-4 -- exec resume --last "What was the codename?"
+hf azure microsoft-foundry pi my-gemma-4 -- --continue
 ```
 
 Pi and Codex run with their own settings and sessions for each deployment, kept under `~/.local/share/hf-azure`, while OpenCode and Hermes Agent keep using your own settings, memories, and sessions, with the deployment added on top for that run only.
