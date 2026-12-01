@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -30,7 +31,7 @@ def foundry() -> Foundry:
     return cast(Foundry, stub)
 
 
-@pytest.mark.parametrize("harness", ["pi", "opencode"])
+@pytest.mark.parametrize("harness", list(harnesses.HARNESSES))
 def test_harness_passes_arguments_and_exit_status(
     harness: str, foundry: Foundry, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -56,6 +57,25 @@ def test_harness_passes_arguments_and_exit_status(
             assert provider["apiKey"] == f"${harnesses.KEY_ENV}"
             assert provider["baseUrl"] == "https://my-account.services.ai.azure.com/openai/v1"
             assert provider["models"][0]["contextWindow"] == 32768
+        elif harness == "hermes":
+            assert command[1:-2] == ["--provider", "custom", "--model", "my-model", "--in", os.getcwd()]
+            assert env["CUSTOM_BASE_URL"] == "https://my-account.services.ai.azure.com/openai/v1"
+            assert env["AZURE_API_KEY"] == "test-secret"
+            assert env["TERMINAL_CWD"] == os.getcwd()
+            config_json = json.dumps(command)
+        elif harness == "codex":
+            assert command[1:-2] == []
+            config_json = (Path(env["CODEX_HOME"]) / "config.toml").read_text()
+            for line in (
+                'model = "my-model"',
+                f'model_provider = "{provider_id}"',
+                "model_context_window = 32768",
+                f'[model_providers."{provider_id}"]',
+                'base_url = "https://my-account.services.ai.azure.com/openai/v1"',
+                f'env_key = "{harnesses.KEY_ENV}"',
+                'wire_api = "responses"',
+            ):
+                assert line in config_json.splitlines()
         else:
             assert command[1:-2] == ["--standalone"]
             config_json = env["OPENCODE_CONFIG_CONTENT"]
